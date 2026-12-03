@@ -22,7 +22,8 @@ One logical change per commit:
 2. `Add PUT /users/:id endpoint`: the route, its validation and the 404.
 3. `Tighten PUT /users/:id id and email validation`: the two review fixes,
    plus `tests/update-user-validation.test.js`.
-4. This file, added to fix the failing CI check.
+4. `Add NOTES.md to fix failing CI`: this file, added to fix the failing check.
+5. `Default req.body in PUT /users/:id`: the undefined-body fix and its test.
 
 I ran `npm test` after each of the first two commits. To get a clean result for
 commit 1, I stashed the route change so that run covered only the store change.
@@ -32,6 +33,13 @@ commit 1, I stashed the route change so that run covered only the store change.
   modify that user. I reproduced it with a failing test, then restricted PUT to
   plain decimal ids and made everything else a 404.
 - The email check accepted `a@b`. It now requires a dot in the domain.
+- The PUT handler destructured `req.body` before checking it exists, so a
+  request with no body could throw a `TypeError` and return 500 instead of a
+  400. With `express.json()` on Express 4 `req.body` is `{}`, so `server.js`
+  never hit it; it throws when `req.body` is `undefined`, as in Express 5 or
+  without the body parser. A test that mounts the router without the parser
+  reproduced the 500. The handler now uses `req.body || {}`, so missing fields
+  get the normal 400.
 - The 404 test in the provided test file also passes with no route at all,
   because Express's default 404 satisfies it. The malformed-id 404s are covered
   by the new test file instead.

@@ -33,3 +33,15 @@ test("PUT /users/:id still accepts a normal id and email", async () => {
   assert.strictEqual(res.status, 200);
   assert.strictEqual(res.body.id, 2);
 });
+
+test("PUT /users/:id returns 400, not a crash, when req.body is undefined", async () => {
+  // Mount the router without express.json() so req.body is undefined, as it
+  // is in Express 5 for a request with no body.
+  const express = require("express");
+  const bare = express();
+  bare.use("/users", require("../routes/users"));
+
+  const res = await request(bare).put("/users/1");
+
+  assert.strictEqual(res.status, 400);
+});

@@ -40,7 +40,8 @@ router.put("/:id", (req, res) => {
   }
 
   const id = Number(req.params.id);
-  const { name, email } = req.body;
+  // req.body is undefined when no body parser ran or the request had no body.
+  const { name, email } = req.body || {};
 
   if (name === undefined || email === undefined) {
     return res.status(400).json({ error: "name and email are required" });
